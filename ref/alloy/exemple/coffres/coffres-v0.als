@@ -14,9 +14,9 @@ one sig Verrouille, Deverouille extends EtatVerrou {}
 abstract sig EtatPorte {}
 one sig Ouverte, Fermee extends EtatPorte {}
 sig State {
-  verrou : Coffre -> one EtatVerrou,
-  clesIns : Coffre -> set Cle,  // les clés insérées dans un coffre
-  porte : Coffre -> one EtatPorte,
+  verrou : Coffre -> EtatVerrou,
+  clesIns : Coffre ->  Cle,  // les clés insérées dans un coffre
+  porte : Coffre -> EtatPorte,
   event : Event
 }
 
@@ -107,7 +107,7 @@ pred Transition[s,s':State]
     fermerPorte[s,s',c]
 }
 
-fact {TraceValide[]}
+//fact {TraceValide[]}
 
 /* Vérifier que le système peut exécuter au moins une trace */
 run coherence {TraceValide[]} for 2 but exactly 3 Cle, exactly 2 Coffre, 5 State
@@ -125,11 +125,14 @@ all s : State | Init[s] => invVerrou[s]
 } for 2 but 3 Cle, 1 State
 
 check invVerrouTrans {
-all s,s' : State | invVerrou[s] and Transition[s,s'] => invVerrou[s']
+   TraceValide[]
+=>
+   all s,s' : State | invVerrou[s] and Transition[s,s'] => invVerrou[s']
 } for 2 but 3 Cle, 10 State
 
 run ouvrirPorte {
-   some s1 : State-last | let s2 = next[s1]	| let s3 = next[s2] |  let s4 = next[s3]	| 
+   TraceValide[]
+   some s1,s2,s3,s4 : State |
     some c : Coffre |
       insererCle[s1,s2,c,cleDuCoffre[c]] and
       insererCle[s2,s3,c,CleBanque] and
@@ -138,6 +141,9 @@ run ouvrirPorte {
 
 
 check ouvrirApresInsertion {
+        TraceValide[]
+=>
+(
 		all s : State-last | 	let s' = next[s]	| 
 		all c : Coffre |
 		ouvrirPorte[s,s',c] =>
@@ -146,4 +152,5 @@ check ouvrirApresInsertion {
 			        insererCle[s1,s2,c,cleDuCoffre[c]] and
     			    insererCle[s3,s4,c,CleBanque]
               )
+)
 }  for 2 but 3 Cle, 10 State
