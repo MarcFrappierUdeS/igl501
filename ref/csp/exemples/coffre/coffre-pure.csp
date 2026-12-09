@@ -1,13 +1,23 @@
+{- Ceci est un commentaire -}
+{- Declaration des constantes -}
+
 nbCoffre = 1
 clebanque = 0
 COFFRE = {1..nbCoffre}
 CLE = union(COFFRE,{clebanque})
 
+
+{- Declaration des actions -}
+
 channel inserer, enlever : COFFRE . CLE
 channel ouvrir, fermer  : COFFRE
 
+{- Declaration des ensembles de synchronisation -}
+
 CLEACT = {| inserer, enlever |}
 PORTEACT = {| ouvrir, fermer |}
+
+{- Declaration des processus -}
 
 Cle(k) =
     inserer?c:COFFRE!k -> CleInseree(c,k)
@@ -24,6 +34,10 @@ Serrure(c) =
 
 Porte(c) = ouvrir!c -> fermer!c -> Porte(c)
 
+{- Declaration du processus principal
+   Notons qu'on peut choisir n'importe quel nom,
+   car c'est un processus comme un autre -}
+
 MAIN =
     (    ( 
             (||| k : COFFRE @ Cle(k))
@@ -38,8 +52,15 @@ MAIN =
 
 PropBankKeyIn  = Cle(0)
 
+{-
 nametype INSERER = {inserer}.COFFRE.COFFRE
 nametype ENLEVER = {enlever}.COFFRE.COFFRE
 nametype FERMER = {fermer}.COFFRE
+-}
+
+INSERER = {|inserer|}
+ENLEVER = {|enlever|}
+FERMER = {|fermer|}
 
 assert PropBankKeyIn  [T= (MAIN \ union(FERMER,union(INSERER,ENLEVER)))
+

@@ -1,13 +1,22 @@
+{- Ceci est un commentaire -}
+{- Declaration des constantes -}
+
 nbCoffre = 1
 clebanque = 0
 COFFRE = {1..nbCoffre}
 CLE = union(COFFRE,{clebanque})
 
+{- Declaration des actions -}
+
 channel inserer, enlever : COFFRE . CLE
 channel ouvrir, fermer  : COFFRE
 
+{- Declaration des ensembles de synchronisation -}
+
 SV_CLEACT = {| inserer, enlever |}
 SV_PORTEACT = {| ouvrir |}
+
+{- Declaration des processus -}
 
 SV_Cle(k) =
     inserer?c:COFFRE!k -> enlever!c!k -> SV_Cle(k)
@@ -18,6 +27,9 @@ SV_Serrure(c) =
     inserer!c?k:CLE -> enlever!c!k -> SV_Serrure(c)
 
 SV_Porte(c) = ouvrir!c -> fermer!c -> SV_Porte(c)
+
+{- Processus qui simule une variable d'etat pour stocker l'ensemble des cles
+   inserees dans un coffre -}
 
 SV_PorteCTRL(c,s) = 
     (s=={clebanque,c} & ouvrir!c -> SV_PorteCTRL(c,s))
