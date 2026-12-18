@@ -1,0 +1,6 @@
+channel a,b
+
+P =
+    ((a -> SKIP);(b->STOP))
+  [|{|a|}|]
+    (((a->SKIP);a->STOP) [] b->STOP)

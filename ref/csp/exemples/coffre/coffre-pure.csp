@@ -1,7 +1,7 @@
 {- Ceci est un commentaire -}
 {- Declaration des constantes -}
 
-nbCoffre = 1
+nbCoffre = 2
 clebanque = 0
 COFFRE = {1..nbCoffre}
 CLE = union(COFFRE,{clebanque})

@@ -1,0 +1,9 @@
+nbProcessus = 2
+nbProcesseur = 2
+
+PROCESSUS = {1..nbProcessus}
+PROCESSEUR = {1..nbProcesseur}
+
+channel creer, term : PROCESSUS
+channel aff, lib : PROCESSUS.PROCESSEUR
+

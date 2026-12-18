@@ -23,7 +23,7 @@ sig State {
 pred insererCle[s,s' : State, c : Coffre, k : Cle]
 {
   not (k in Coffre.(s.clesIns))
-  #c.(s.clesIns) < 2
+  #c.(s.clesIns) < 0
   getclesIns[s',c]  =  getclesIns[s,c] + k
   noChangeclesInsBut[s,s',c]
   getclesIns[s',c] = CleBanque + cleDuCoffre[c] =>
@@ -107,29 +107,13 @@ pred Transition[s,s':State]
     fermerPorte[s,s',c]
 }
 
-//fact {TraceValide[]}
-
 /* Vérifier que le système peut exécuter au moins une trace */
+
 run coherence {TraceValide[]} for 2 but exactly 3 Cle, exactly 2 Coffre, 5 State
 
-pred invVerrou[s : State]
-{
-  all c : Coffre |
-    getEtatVerrou[s,c]=Deverouille
-    <=>
-    getclesIns[s,c] = CleBanque + cleDuCoffre[c]
-}
-
-check invVerrouInit {
-all s : State | Init[s] => invVerrou[s]
-} for 2 but 3 Cle, 1 State
-
-check invVerrouTrans {
-   TraceValide[]
-=>
-   all s,s' : State | invVerrou[s] and Transition[s,s'] => invVerrou[s']
-} for 2 but 3 Cle, 10 State
-
+/*
+   Vérifie qu'il est possible d'ouvrir une porte
+*/
 run ouvrirPorte {
    TraceValide[]
    some s1,s2,s3,s4 : State |
@@ -140,8 +124,45 @@ run ouvrirPorte {
 }  for 2 but 3 Cle, 4 State
 
 
+/* Invariant du verrou
+   Si le verrou est déverrouillé, alors les deux bonnes clés
+   sont dans la serrure du coffre
+*/
+pred invVerrou[s : State]
+{
+  all c : Coffre |
+    getEtatVerrou[s,c]=Deverouille
+    <=>
+    getclesIns[s,c] = CleBanque + cleDuCoffre[c]
+}
+
+/* Vérifier pour état initial */
+
+check invVerrouInit {
+all s : State | Init[s] => invVerrou[s]
+} for 2 but 3 Cle, 1 State
+
+/* Vérifie pour les transitions */
+
+check invVerrouTrans {
+   TraceValide[]
+=>
+   all s,s' : State | invVerrou[s] and Transition[s,s'] => invVerrou[s']
+} for 2 but 3 Cle, 10 State
+
+pred invFonction[s:State]
+{
+  s.verrou in Coffre -> one EtatVerrou,
+  s.clesIns : Coffre ->  Cle,  // les clés insérées dans un coffre
+  s.porte : Coffre -> one EtatPorte,
+}
+
+/*
+Vérifie que si on ouvre une porte, alors c'est qu'on a inséré les
+bonnes clés dans le coffre
+*/
 check ouvrirApresInsertion {
-        TraceValide[]
+       TraceValide[]
 =>
 (
 		all s : State-last | 	let s' = next[s]	| 

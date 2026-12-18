@@ -1,0 +1,40 @@
+REFINEMENT Q1_ref
+REFINES Q1
+CONSTANTS U
+PROPERTIES U = 1..(k*k)
+VARIABLES f
+INVARIANT
+  f : U --> BOOL
+& ...
+
+INITIALISATION
+  f := ...
+OPERATIONS
+  set(x,y,b) =
+
+    PRE
+        x : T
+      & y : T
+      & b : BOOL
+    THEN
+      ...
+    END
+;
+  flip(x,y) =
+
+    PRE
+        x : T
+      & y : T
+    THEN
+      ...
+    END
+;
+  r <-- get(x,y) =
+    PRE
+        x : T
+      & y : T
+    THEN
+      ...
+    END
+END
+
